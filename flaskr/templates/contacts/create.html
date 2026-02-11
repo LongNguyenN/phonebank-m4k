@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>Add New Contact</h1>
+{% endblock %}
+
+{% block content %}
+  <form method="post">
+    <label>First Name</label>
+    <input name="first_name" required>
+
+    <label>Last Name</label>
+    <input name="last_name" required>
+
+    <label>Phone</label>
+    <input name="phone" required>
+
+    <label>Email</label>
+    <input name="email">
+
+    <button type="submit">Add Contact</button>
+  </form>
+{% endblock %}

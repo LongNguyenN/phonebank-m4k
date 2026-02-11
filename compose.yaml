@@ -1,0 +1,25 @@
+services:
+  app:
+    image: phonebank-m4k
+    command: flask --app flaskr run --host=0.0.0.0 --port=5000 --debug
+    ports:
+      - 5000:5000
+    working_dir: /app
+    volumes:
+      - ./:/app
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: root
+      MYSQL_PASSWORD: secret
+      MYSQL_DB: contacts
+
+  mysql:
+    image: mysql:8.0
+    volumes:
+      - contacts-mysql-data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: contacts
+
+volumes:
+  contacts-mysql-data:

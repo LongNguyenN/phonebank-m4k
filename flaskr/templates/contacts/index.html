@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <div class="header-row">
+    <h1>{% block title %}Your Next Call{% endblock %}</h1>
+
+    {% if g.user and g.user['role'] == 'admin' %}
+      <div class="admin-actions">
+        <a href="{{ url_for('contacts.create') }}">Add Contact</a>
+        <a href="{{ url_for('contacts.import_contacts') }}">Import CSV</a>
+        <a href="{{ url_for('contacts.export_contacts') }}">Export Contacts</a>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block content %}
+
+  {% if contact %}
+    <article class="contact">
+      <header>
+        <h2>{{ contact['first_name'] }} {{ contact['last_name'] }}</h2>
+      </header>
+
+      <p><strong>Phone:</strong> {{ contact['phone'] }}</p>
+      {% if contact['email'] %}
+        <p><strong>Email:</strong> {{ contact['email'] }}</p>
+      {% endif %}
+
+      <hr>
+
+      <form method="post" action="{{ url_for('contacts.log_call', id=contact['id']) }}">
+        <label for="result">Call Result</label>
+        <select name="result" required>
+          <option value="completed">Completed</option>
+          <option value="no_answer">No Answer</option>
+          <option value="voicemail">Voicemail</option>
+          <option value="wrong_number">Wrong Number</option>
+          <option value="refused">Refused</option>
+        </select>
+
+        <label for="notes">Notes</label>
+        <textarea name="notes"></textarea>
+
+        <button type="submit">Save & Next</button>
+      </form>
+    </article>
+
+  {% else %}
+    <p>No contacts remaining for your shift.</p>
+  {% endif %}
+
+{% endblock %}
