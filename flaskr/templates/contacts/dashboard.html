@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>Volunteer Progress Dashboard</h1>
+{% endblock %}
+
+{% block content %}
+
+<table border="1" cellpadding="8">
+  <tr>
+    <th>Volunteer</th>
+    <th>Total Assigned</th>
+    <th>Uncalled</th>
+    <th>Called</th>
+    <th>No Answer</th>
+    <th>Wrong Number</th>
+    <th>Do Not Call</th>
+    <th>Progress</th>
+  </tr>
+
+  {% for v in stats %}
+  <tr>
+    <td>{{ v.username }}</td>
+    <td>{{ v.total_assigned }}</td>
+    <td>{{ v.uncalled }}</td>
+    <td>{{ v.called }}</td>
+    <td>{{ v.no_answer }}</td>
+    <td>{{ v.wrong_number }}</td>
+    <td>{{ v.do_not_call }}</td>
+    <td>{{ v.progress }}%</td>
+  </tr>
+  {% endfor %}
+
+</table>
+
+{% endblock %}
+

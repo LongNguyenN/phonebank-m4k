@@ -133,10 +133,8 @@ input[type=submit] {
   min-width: 10em;
 }
 
-.header-row {
+.admin-actions {
   display: flex;
-  justify-content: space-between; /* pushes left and right apart */
-  align-items: center;
 }
 
 .admin-actions a {

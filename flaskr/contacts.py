@@ -42,10 +42,21 @@ def log_call(id):
         (id, g.user['id'], result, notes)
     )
 
+    if result == "completed":
+        new_status = "called"
+    elif result == "no_answer":
+        new_status = "no_answer"
+    elif result == "wrong_number":
+        new_status = "wrong_number"
+    elif result == "refused":
+        new_status = "do_not_call"
+    else:
+        new_status = "uncalled"
+
     # 2. Update contact status
     cursor.execute(
         "UPDATE contacts SET status = %s WHERE id = %s",
-        ('called', id)
+        (new_status, id)
     )
 
     db.commit()
@@ -219,3 +230,118 @@ def export_contacts():
         mimetype="text/csv",
         headers={"Content-Disposition": "attachment;filename=contacts_export.csv"}
     )
+
+@bp.route('/assign', methods=('GET', 'POST'))
+@login_required
+def assign_contacts():
+
+    if g.user['role'] != 'admin':
+        abort(403)
+
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+
+    # Get volunteers
+    cursor.execute("SELECT id, username FROM volunteer")
+    volunteers = cursor.fetchall()
+
+    if request.method == 'POST':
+
+        action = request.form.get('action')
+        volunteer_id = request.form['volunteer_id']
+        
+        # -------- UNASSIGN ALL --------
+        if action == "unassign" and volunteer_id:
+
+            cursor.execute("""
+                UPDATE contacts
+                SET assigned_to = NULL
+                WHERE assigned_to = %s
+            """, (volunteer_id,))
+
+            db.commit()
+
+            flash(f"{cursor.rowcount} contacts unassigned.")
+
+            cursor.close()
+            return redirect(url_for('contacts.assign_contacts'))
+
+        # -------- ASSIGN --------
+        elif action == "assign" and volunteer_id:
+
+            quantity = int(request.form['quantity'])
+
+            cursor.execute("""
+                UPDATE contacts
+                SET assigned_to = %s
+                WHERE assigned_to IS NULL
+                AND status = 'uncalled'
+                ORDER BY created_at ASC
+                LIMIT %s
+            """, (volunteer_id, quantity))
+
+            db.commit()
+
+            flash(f"{cursor.rowcount} contacts assigned.")
+
+            cursor.close()
+            return redirect(url_for('contacts.assign_contacts'))
+
+    cursor.close()
+
+    return render_template(
+            'contacts/assign.html',
+            volunteers=volunteers
+    )
+
+@bp.route('/dashboard')
+@login_required
+def dashboard():
+
+    if g.user['role'] != 'admin':
+        abort(403)
+
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+
+    # Get all volunteers
+    cursor.execute("SELECT id, username FROM volunteer")
+    volunteers = cursor.fetchall()
+
+    stats = []
+
+    for v in volunteers:
+
+        cursor.execute("""
+            SELECT status, COUNT(*) AS count
+            FROM contacts
+            WHERE assigned_to = %s
+            GROUP BY status
+        """, (v['id'],))
+
+        rows = cursor.fetchall()
+
+        status_counts = {row['status']: row['count'] for row in rows}
+
+        total_assigned = sum(status_counts.values())
+        completed = status_counts.get('called', 0)
+
+        progress = 0
+        if total_assigned > 0:
+            progress = round((completed / total_assigned) * 100, 1)
+
+        stats.append({
+            "username": v['username'],
+            "total_assigned": total_assigned,
+            "uncalled": status_counts.get('uncalled', 0),
+            "called": status_counts.get('called', 0),
+            "no_answer": status_counts.get('no_answer', 0),
+            "wrong_number": status_counts.get('wrong_number', 0),
+            "do_not_call": status_counts.get('do_not_call', 0),
+            "progress": progress
+        })
+
+    cursor.close()
+
+    return render_template('contacts/dashboard.html', stats=stats)
+

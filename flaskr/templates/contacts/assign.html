@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>Assign Contacts</h1>
+{% endblock %}
+
+{% block content %}
+
+<form method="post">
+
+  <label>Select Volunteer</label>
+  <select name="volunteer_id" required>
+    {% for v in volunteers %}
+      <option value="{{ v['id'] }}">{{ v['username'] }}</option>
+    {% endfor %}
+  </select>
+
+  <br><br>
+
+  <label>Number of Contacts</label>
+  <input type="number" name="quantity" min="1" value="10" required>
+
+  <br><br>
+  <button type="submit" name="action" value="assign">
+	  Assign Contacts
+  </button>
+
+  <button type="submit" name="action" value="unassign"
+	  onclick="return confirm('Unassign ALL contacts for this volunteer?');">
+	  Unassign All
+  </button>
+
+</form>
+
+{% if assigned_contacts %}
+  <hr>
+  <h3>Currently Assigned Contacts ({{ assigned_contacts|length }})</h3>
+
+  <ul>
+    {% for c in assigned_contacts %}
+      <li>
+        {{ c['first_name'] }} {{ c['last_name'] }}
+        ({{ c['phone'] }}) — {{ c['status'] }}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% endblock %}
+

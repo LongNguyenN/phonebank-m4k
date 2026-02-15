@@ -39,7 +39,16 @@ CREATE TABLE contacts (
     'do_not_call'
   ) NOT NULL DEFAULT 'uncalled',
 
+  assigned_to INT UNSQIGNED NULL,
+
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  INDEX idx_assigned_to (assigned_to),
+
+  CONSTRAINT fk_assigned_volunteer
+    FOREIGN KEY (assigned_to)
+    REFERENCES volunteer(id)
+    ON DELETE SET NULL
+
 ) ENGINE=InnoDB;
 
 CREATE TABLE phonebank_calls (

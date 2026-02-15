@@ -6,9 +6,11 @@
 
     {% if g.user and g.user['role'] == 'admin' %}
       <div class="admin-actions">
-        <a href="{{ url_for('contacts.create') }}">Add Contact</a>
+        <a href="{{ url_for('contacts.create') }}">Add Contacts</a>
         <a href="{{ url_for('contacts.import_contacts') }}">Import CSV</a>
         <a href="{{ url_for('contacts.export_contacts') }}">Export Contacts</a>
+        <a href="{{ url_for('contacts.assign_contacts') }}">Assign Contacts</a>
+        <a href="{{ url_for('contacts.dashboard') }}">Dashboard</a>
       </div>
     {% endif %}
   </div>
