@@ -1,6 +1,6 @@
 services:
   app:
-    image: phonebank-m4k
+    image: notbard/phonebank-m4k
     command: flask --app flaskr run --host=0.0.0.0 --port=5000 --debug
     ports:
       - 5000:5000
@@ -20,6 +20,13 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: secret
       MYSQL_DATABASE: contacts
+    
+  adminer:
+    image: adminer
+    ports:
+      - 3000:8080
+    depends_on:
+      - mysql
 
 volumes:
   contacts-mysql-data:

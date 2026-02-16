@@ -39,9 +39,9 @@ CREATE TABLE contacts (
     'do_not_call'
   ) NOT NULL DEFAULT 'uncalled',
 
-  assigned_to INT UNSQIGNED NULL,
+  assigned_to INT UNSIGNED NULL,
 
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, 
   INDEX idx_assigned_to (assigned_to),
 
   CONSTRAINT fk_assigned_volunteer
